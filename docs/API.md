@@ -16,7 +16,7 @@ JSON requests use `Content-Type: application/json`. Browser requests include the
 ## User profiles
 - `GET /api/users/me` — authenticated; returns the current user's profile, including email and auth mode.
 - `PATCH /api/users/me` — authenticated; updates `name`, `username`, `bio`, and `avatarUrl`. Avatar URLs must be HTTPS.
-- `GET /api/users/{username}` — public; returns public profile fields only. Email and authentication details are never exposed.
+- `GET /api/profiles/{username}` — public; returns public profile fields only. Email and authentication details are never exposed.
 
 ## Planned
 - Feeds: `GET /api/posts/trending`, `/following`, `/recent`.

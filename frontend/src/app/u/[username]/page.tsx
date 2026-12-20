@@ -19,7 +19,7 @@ export default function PublicProfilePage() {
 
   useEffect(() => {
     let active = true;
-    apiFetch<PublicProfile>(`/api/users/${encodeURIComponent(params.username)}`)
+    apiFetch<PublicProfile>(`/api/profiles/${encodeURIComponent(params.username)}`)
       .then(data => { if (active) setProfile(data); })
       .catch(cause => { if (active) setError(cause instanceof Error ? cause.message : "Profile not found."); })
       .finally(() => { if (active) setLoading(false); });

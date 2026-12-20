@@ -19,49 +19,33 @@ import java.util.List;
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
-    @Value("${app.cors.allowed-origin}")
-    private String origin;
-
-    @Value("${GOOGLE_CLIENT_ID:}")
-    private String googleClientId;
-
-    @Value("${GOOGLE_CLIENT_SECRET:}")
-    private String googleClientSecret;
+    @Value("${app.cors.allowed-origin}") private String origin;
+    @Value("${GOOGLE_CLIENT_ID:}") private String googleClientId;
+    @Value("${GOOGLE_CLIENT_SECRET:}") private String googleClientSecret;
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, GoogleOAuthSuccessHandler handler) throws Exception {
         HttpSecurity configured = http
                 .cors(Customizer.withDefaults())
-                .csrf(csrf -> csrf
-                        .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
+                .csrf(csrf -> csrf.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                         .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/health", "/api/check/**",
-                                "/api/auth/signup", "/api/auth/login", "/api/auth/csrf",
-                                "/api/auth/google/pending", "/api/auth/google/complete",
+                        .requestMatchers("/api/health", "/api/check/**", "/api/auth/signup", "/api/auth/login",
+                                "/api/auth/csrf", "/api/auth/google/pending", "/api/auth/google/complete",
                                 "/oauth2/**", "/login/oauth2/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/users/*").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/profiles/*").permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .anyRequest().authenticated())
                 .logout(logout -> logout.disable())
                 .httpBasic(basic -> basic.disable())
                 .formLogin(form -> form.disable());
 
-        if (!googleClientId.isBlank() && !googleClientSecret.isBlank()) {
-            configured.oauth2Login(oauth -> oauth.successHandler(handler));
-        }
+        if (!googleClientId.isBlank() && !googleClientSecret.isBlank()) configured.oauth2Login(oauth -> oauth.successHandler(handler));
         return configured.build();
     }
 
-    @Bean
-    SecurityContextRepository securityContextRepository() {
-        return new HttpSessionSecurityContextRepository();
-    }
-
-    @Bean
-    PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder(12);
-    }
+    @Bean SecurityContextRepository securityContextRepository() { return new HttpSessionSecurityContextRepository(); }
+    @Bean PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(12); }
 
     @Bean
     CorsConfigurationSource corsConfigurationSource() {
