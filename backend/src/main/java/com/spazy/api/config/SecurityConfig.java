@@ -1,22 +1,25 @@
 package com.spazy.api.config;
+import com.spazy.api.service.GoogleOAuthSuccessHandler;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.*;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.web.cors.CorsConfiguration;
-import org.springframework.web.cors.CorsConfigurationSource;
-import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.security.web.context.*;
+import org.springframework.web.cors.*;
 import java.util.List;
-@Configuration @EnableWebSecurity
-public class SecurityConfig {
- @Value("${app.cors.allowed-origin}") private String allowedOrigin;
- @Bean SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception { return http.csrf(AbstractHttpConfigurer::disable).cors(Customizer.withDefaults()).authorizeHttpRequests(auth->auth.requestMatchers("/api/health","/api/check/**","/api/auth/**").permitAll().requestMatchers(org.springframework.http.HttpMethod.OPTIONS,"/**").permitAll().anyRequest().authenticated()).httpBasic(AbstractHttpConfigurer::disable).formLogin(AbstractHttpConfigurer::disable).build(); }
- @Bean CorsConfigurationSource corsConfigurationSource(){ CorsConfiguration c=new CorsConfiguration(); c.setAllowedOrigins(List.of(allowedOrigin)); c.setAllowedMethods(List.of("GET","POST","PUT","PATCH","DELETE","OPTIONS")); c.setAllowedHeaders(List.of("Content-Type","Authorization","X-Requested-With")); c.setAllowCredentials(true); UrlBasedCorsConfigurationSource s=new UrlBasedCorsConfigurationSource(); s.registerCorsConfiguration("/**",c); return s; }
- @Bean PasswordEncoder passwordEncoder(){ return new BCryptPasswordEncoder(12); }
+@Configuration @EnableWebSecurity public class SecurityConfig {
+ @Value("${app.cors.allowed-origin}") private String origin;
+ @Bean SecurityFilterChain securityFilterChain(HttpSecurity h,GoogleOAuthSuccessHandler handler)throws Exception{
+  return h.cors(Customizer.withDefaults()).csrf(c->c.disable())
+   .authorizeHttpRequests(a->a.requestMatchers("/api/health","/api/check/**","/api/auth/signup","/api/auth/login","/api/auth/google/pending","/api/auth/google/complete","/oauth2/**","/login/oauth2/**").permitAll().requestMatchers(HttpMethod.OPTIONS,"/**").permitAll().anyRequest().authenticated())
+   .oauth2Login(o->o.successHandler(handler)).logout(l->l.disable()).httpBasic(b->b.disable()).formLogin(f->f.disable()).build();
+ }
+ @Bean SecurityContextRepository securityContextRepository(){return new HttpSessionSecurityContextRepository();}
+ @Bean PasswordEncoder passwordEncoder(){return new BCryptPasswordEncoder(12);}
+ @Bean CorsConfigurationSource corsConfigurationSource(){CorsConfiguration c=new CorsConfiguration();c.setAllowedOrigins(List.of(origin));c.setAllowedMethods(List.of("GET","POST","PUT","PATCH","DELETE","OPTIONS"));c.setAllowedHeaders(List.of("Content-Type","X-Requested-With"));c.setAllowCredentials(true);UrlBasedCorsConfigurationSource s=new UrlBasedCorsConfigurationSource();s.registerCorsConfiguration("/**",c);return s;}
 }

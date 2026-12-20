@@ -1,0 +1,1 @@
+package com.spazy.api.model; public enum AuthMode { EMAIL, GOOGLE }
