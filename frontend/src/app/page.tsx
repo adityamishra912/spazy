@@ -3,6 +3,8 @@ import Link from "next/link";
 import { ArrowDownRight, ArrowUpRight, Sparkles, Users, MessageCircle, Image as ImageIcon } from "lucide-react";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+gsap.registerPlugin(ScrollTrigger);
 const features=[{icon:Users,title:"Your kind of people",copy:"Find communities and conversations that feel like you.",color:"bg-[#d9d1ff]"},{icon:MessageCircle,title:"More than a scroll",copy:"Share thoughts, trade ideas, and actually connect.",color:"bg-[#d9f27a]"},{icon:ImageIcon,title:"Make it yours",copy:"Mix words, images and code into posts with personality.",color:"bg-[#ffd6c9]"}];
 export default function LandingPage(){
  const root=useRef<HTMLElement>(null);
