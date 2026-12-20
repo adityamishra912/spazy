@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import java.util.*;
 import java.util.regex.Pattern;
+
 @RestController @RequestMapping("/api/auth")
 public class AuthController {
  private final UserRepository users; private final PasswordEncoder passwords; private final SecurityContextRepository contexts;
@@ -62,8 +63,39 @@ public class AuthController {
  private String currentEmail(){var a=SecurityContextHolder.getContext().getAuthentication();if(a==null||!a.isAuthenticated())throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
   if(a.getPrincipal() instanceof String e)return e;if(a.getPrincipal() instanceof OAuth2User g){String e=g.getAttribute("email");if(e!=null)return e;}throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);}
  private static void validatePassword(String p){if(p.length()<7||!Pattern.compile("[A-Z]").matcher(p).find()||!Pattern.compile("[a-z]").matcher(p).find()||!Pattern.compile("[0-9]").matcher(p).find())throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Password must be at least 7 characters and include uppercase, lowercase and a number.");}
- public record SignupRequest(@NotBlank @Email @Size(max=320) String email,@NotBlank @Size(min=7,max=100) String password,@NotBlank @Size(min=1,max=80) String name,@NotBlank @Size(min=3,max=24) @Pattern(regexp="^[a-zA-Z0-9_.]+$") String username){}
+ 
+public record SignupRequest(
+    @NotBlank
+    @Email
+    @Size(max = 320)
+    String email,
+
+    @NotBlank
+    @Size(min = 7, max = 100)
+    String password,
+
+    @NotBlank
+    @Size(min = 1, max = 80)
+    String name,
+
+    @NotBlank
+    @Size(min = 3, max = 24)
+    @jakarta.validation.constraints.Pattern(
+        regexp = "^[a-zA-Z0-9_.]+$"
+    )
+    String username
+) {}
+ 
  public record LoginRequest(@NotBlank @Email String email,@NotBlank String password){}
- public record GoogleComplete(@NotBlank @Size(min=3,max=24) @Pattern(regexp="^[a-zA-Z0-9_.]+$") String username){}
+
+ public record GoogleComplete(
+    @NotBlank
+    @Size(min = 3, max = 24)
+    @jakarta.validation.constraints.Pattern(
+        regexp = "^[a-zA-Z0-9_.]+$"
+    )
+    String username
+) {}
+ 
  public record UserResponse(String id,String name,String username,String email,String avatarUrl,String authMode){static UserResponse from(User u){return new UserResponse(u.getId().toString(),u.getName(),u.getUsername(),u.getEmail(),u.getAvatarUrl(),u.getAuthMode().name());}}
 }
