@@ -9,17 +9,20 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 import org.springframework.security.web.context.*;
 import org.springframework.web.cors.*;
 import java.util.List;
 @Configuration @EnableWebSecurity public class SecurityConfig {
  @Value("${app.cors.allowed-origin}") private String origin;
  @Bean SecurityFilterChain securityFilterChain(HttpSecurity h,GoogleOAuthSuccessHandler handler)throws Exception{
-  return h.cors(Customizer.withDefaults()).csrf(c->c.disable())
-   .authorizeHttpRequests(a->a.requestMatchers("/api/health","/api/check/**","/api/auth/signup","/api/auth/login","/api/auth/google/pending","/api/auth/google/complete","/oauth2/**","/login/oauth2/**").permitAll().requestMatchers(HttpMethod.OPTIONS,"/**").permitAll().anyRequest().authenticated())
+  return h.cors(Customizer.withDefaults())
+   .csrf(c->c.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse()).csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
+   .authorizeHttpRequests(a->a.requestMatchers("/api/health","/api/check/**","/api/auth/signup","/api/auth/login","/api/auth/csrf","/api/auth/google/pending","/api/auth/google/complete","/oauth2/**","/login/oauth2/**").permitAll().requestMatchers(HttpMethod.OPTIONS,"/**").permitAll().anyRequest().authenticated())
    .oauth2Login(o->o.successHandler(handler)).logout(l->l.disable()).httpBasic(b->b.disable()).formLogin(f->f.disable()).build();
  }
  @Bean SecurityContextRepository securityContextRepository(){return new HttpSessionSecurityContextRepository();}
  @Bean PasswordEncoder passwordEncoder(){return new BCryptPasswordEncoder(12);}
- @Bean CorsConfigurationSource corsConfigurationSource(){CorsConfiguration c=new CorsConfiguration();c.setAllowedOrigins(List.of(origin));c.setAllowedMethods(List.of("GET","POST","PUT","PATCH","DELETE","OPTIONS"));c.setAllowedHeaders(List.of("Content-Type","X-Requested-With"));c.setAllowCredentials(true);UrlBasedCorsConfigurationSource s=new UrlBasedCorsConfigurationSource();s.registerCorsConfiguration("/**",c);return s;}
+ @Bean CorsConfigurationSource corsConfigurationSource(){CorsConfiguration c=new CorsConfiguration();c.setAllowedOrigins(List.of(origin));c.setAllowedMethods(List.of("GET","POST","PUT","PATCH","DELETE","OPTIONS"));c.setAllowedHeaders(List.of("Content-Type","X-XSRF-TOKEN","X-Requested-With"));c.setAllowCredentials(true);UrlBasedCorsConfigurationSource s=new UrlBasedCorsConfigurationSource();s.registerCorsConfiguration("/**",c);return s;}
 }

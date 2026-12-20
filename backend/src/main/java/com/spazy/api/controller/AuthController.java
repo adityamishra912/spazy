@@ -12,6 +12,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.*;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -35,6 +36,7 @@ public class AuthController {
   if(u.getPasswordHash()==null||!passwords.matches(b.password(),u.getPasswordHash()))throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"Invalid email or password.");
   authenticate(u.getEmail(),req,res);return UserResponse.from(u);
  }
+ @GetMapping("/csrf") public Map<String,String> csrf(CsrfToken token){return Map.of("token",token.getToken());}
  @GetMapping("/me") public UserResponse me(){User u=users.findByEmailIgnoreCase(currentEmail()).orElseThrow(()->new ResponseStatusException(HttpStatus.UNAUTHORIZED));return UserResponse.from(u);}
  @GetMapping("/google/pending") public Map<String,String> pending(HttpServletRequest req){
   Object v=req.getSession(false)==null?null:req.getSession(false).getAttribute("GOOGLE_PENDING");
