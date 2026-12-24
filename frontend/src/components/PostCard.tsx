@@ -107,10 +107,9 @@ export default function PostCard({ initialPost, compact = true }: { initialPost:
   const [error, setError] = useState("");
   const [likesOpen, setLikesOpen] = useState(false);
 
-  const longPost = post.content.some(block =>
-    (block.type === "text" && String(block.text ?? "").length > 650) ||
-    (block.type === "code" && String(block.code ?? "").split("\n").length > 14)
-  ) || post.content.filter(block => block.type === "image").length > 1;
+  const textLength = post.content.reduce((total, block) => total + (block.type === "text" ? String(block.text ?? "").length : 0), 0);
+  const codeLines = post.content.reduce((total, block) => total + (block.type === "code" ? String(block.code ?? "").split("\n").length : 0), 0);
+  const longPost = textLength > 650 || codeLines > 14 || post.content.filter(block => block.type === "image").length > 1;
   const clipped = compact && longPost;
   const detailUrl = `/post/${encodeURIComponent(post.id)}`;
 
