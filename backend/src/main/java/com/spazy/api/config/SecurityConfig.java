@@ -3,6 +3,10 @@ package com.spazy.api.config;
 import com.spazy.api.service.GoogleOAuthSuccessHandler;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import java.io.IOException;
+import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.*;
 import org.springframework.http.HttpMethod;
@@ -36,6 +40,32 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf
                         .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                         .csrfTokenRequestHandler(new SpaCsrfTokenRequestHandler()))
+                .addFilterBefore(new OncePerRequestFilter() {
+                    @Override
+                    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
+                                                    FilterChain filterChain) throws ServletException, IOException {
+                        if ("POST".equalsIgnoreCase(request.getMethod())
+                                && "/api/auth/login".equals(request.getRequestURI())) {
+                            boolean cookiePresent = false;
+                            boolean matches = false;
+                            jakarta.servlet.http.Cookie[] cookies = request.getCookies();
+                            String header = request.getHeader("X-XSRF-TOKEN");
+                            if (cookies != null) {
+                                for (jakarta.servlet.http.Cookie cookie : cookies) {
+                                    if ("XSRF-TOKEN".equals(cookie.getName())) {
+                                        cookiePresent = true;
+                                        matches = cookie.getValue().equals(header);
+                                        break;
+                                    }
+                                }
+                            }
+                            log.warn("LOGIN REQUEST REACHED SECURITY CHAIN: origin={}, csrfHeaderPresent={}, csrfCookiePresent={}, csrfHeaderMatchesCookie={}, sessionCookiePresent={}",
+                                    request.getHeader("Origin"), StringUtils.hasText(header), cookiePresent, matches,
+                                    request.getSession(false) != null);
+                        }
+                        filterChain.doFilter(request, response);
+                    }
+                }, org.springframework.security.web.csrf.CsrfFilter.class)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/health", "/api/check/**", "/api/auth/signup", "/api/auth/login",
                                 "/api/auth/csrf", "/api/auth/google/pending", "/api/auth/google/complete",
