@@ -5,7 +5,7 @@ This runbook assumes a Next.js frontend, Spring Boot API, Supabase PostgreSQL/St
 ## 1. Supabase database
 
 1. Take a database backup before applying schema changes.
-2. In Supabase SQL Editor, apply migrations in order: `001_initial_schema.sql`, `002_...`, `003_post_media_storage.sql`, `004_social_features.sql`, then `005_account_security.sql`. Use the actual migration filenames in `supabase/migrations/` and do not skip earlier migrations.
+2. In Supabase SQL Editor, apply migrations in order: `001_initial_schema.sql`, `002_auth_mode_varchar.sql`, `003_post_media_storage.sql`, `004_social_features.sql`, then `005_account_security.sql`. Use the actual migration filenames in `supabase/migrations/` and do not skip earlier migrations.
 3. Confirm the expected tables exist: `users`, `posts`, `post_likes`, `post_comments`, `user_follows`, and `email_change_tokens`.
 4. Use a PostgreSQL connection string with TLS enabled (`sslmode=require`). Use Supabase's session pooler if direct database connectivity is unavailable from the hosting provider.
 5. Keep `SUPABASE_SERVICE_ROLE_KEY` only in the backend environment. Never expose it as a `NEXT_PUBLIC_*` variable.
