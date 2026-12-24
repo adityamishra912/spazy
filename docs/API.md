@@ -8,13 +8,22 @@
 
 ## Profiles
 - `GET /api/users/me`, `PATCH /api/users/me`
-- `GET /api/profiles/{username}` — public profile without email.
+- `GET /api/profiles/{username}` — public profile, counts and viewer follow state.
+- `GET /api/social/profiles/{username}/posts?page=0&size=20` — public profile timeline.
+- `POST /api/social/users/{username}/follow`, `DELETE /api/social/users/{username}/follow` — follow/unfollow.
 
-## Posts
+## Posts and media
 - `POST /api/posts/media` — authenticated multipart upload; form field `file`; JPG, PNG, WEBP and GIF, max 5 MB. Returns a public Supabase Storage URL.
 - `POST /api/posts` — authenticated create; accepts ordered content blocks (max 20):
   - Text: `{"type":"text","text":"..."}`
   - Code: `{"type":"code","language":"java","code":"..."}`
   - Image: `{"type":"image","url":"uploaded storage URL","alt":"..."}`
 
-Run `supabase/migrations/003_post_media_storage.sql` in the Supabase SQL editor. Configure `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in the backend environment. Keep the service-role key server-side only.
+## Social feed and interactions
+- `GET /api/social/feed?type=TRENDING|FOLLOWING|RECENT&page=0&size=20` — authenticated paginated feed. Trending ranks recent engagement, Recent sorts chronologically, Following shows posts from followed accounts.
+- `POST /api/social/posts/{postId}/like` — toggle the current user's like; returns current like state and count.
+- `GET /api/social/posts/{postId}/comments?page=0&size=20` — list comments.
+- `POST /api/social/posts/{postId}/comments` — add a comment; body is `{"body":"..."}` (1–2,000 characters).
+
+## Supabase setup
+Run migrations `001_initial_schema.sql` through `004_social_features.sql` in order in the Supabase SQL editor. Configure `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in the backend environment. Keep the service-role key server-side only. The backend connects directly to PostgreSQL; apply schema migrations before running the new social endpoints.
