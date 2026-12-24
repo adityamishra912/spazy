@@ -54,9 +54,9 @@ public class SocialController {
         }
         String sql = feedSelect() + " where true " + where + " order by " + order + " limit ? offset ?";
         if ("FOLLOWING".equals(normalized)) {
-            return jdbc.query(sql, (rs, row) -> mapPost(rs), viewer.getId(), safeSize, safePage * safeSize);
+            return jdbc.query(sql, (rs, row) -> mapPost(rs), viewer.getId(), viewer.getId(), safeSize, safePage * safeSize);
         }
-        return jdbc.query(sql, (rs, row) -> mapPost(rs), safeSize, safePage * safeSize);
+        return jdbc.query(sql, (rs, row) -> mapPost(rs), viewer.getId(), safeSize, safePage * safeSize);
     }
 
     @GetMapping("/profiles/{username}/posts")
@@ -69,7 +69,7 @@ public class SocialController {
         int safeSize = Math.min(30, Math.max(1, size));
         int safePage = Math.max(0, page);
         String sql = feedSelect() + " where p.user_id = ? order by p.created_at desc limit ? offset ?";
-        return jdbc.query(sql, (rs, row) -> mapPost(rs), profile.getId(), viewerId, safeSize, safePage * safeSize);
+        return jdbc.query(sql, (rs, row) -> mapPost(rs), viewerId, profile.getId(), safeSize, safePage * safeSize);
     }
 
     @PostMapping("/posts/{postId}/like")
