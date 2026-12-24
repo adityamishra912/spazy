@@ -41,7 +41,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/health", "/api/check/**", "/api/auth/signup", "/api/auth/login",
                                 "/api/auth/csrf", "/api/auth/google/pending", "/api/auth/google/complete",
                                 "/oauth2/**", "/login/oauth2/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/profiles/*").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/profiles/*", "/api/social/profiles/*/posts").permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .anyRequest().authenticated())
                 .securityContext(securityContext -> securityContext.securityContextRepository(contexts))
