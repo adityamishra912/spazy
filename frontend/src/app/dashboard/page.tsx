@@ -128,7 +128,7 @@ export default function DashboardPage() {
           )}
           {posts.map(post => <PostCard key={post.id} initialPost={post}/>)}
           {hasMore && posts.length > 0 && <button disabled={loadingFeed} onClick={() => void loadFeed(feedType, page + 1)} className="flex w-full items-center justify-center gap-2 rounded-full border border-black/10 bg-white py-3 text-sm font-bold disabled:opacity-50">{loadingFeed && <LoaderCircle size={16} className="animate-spin"/>}Load more</button>}
-          {!hasMore && posts.length > 0 && <p className="py-4 text-center text-xs text-[#aaa39c]">You're all caught up.</p>}
+          {!hasMore && posts.length > 0 && <p className="py-4 text-center text-xs text-[#aaa39c]">You&apos;re all caught up.</p>}
         </section>
 
         <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-black/5 bg-white p-4">
