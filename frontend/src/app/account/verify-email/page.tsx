@@ -2,20 +2,17 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
 import { CheckCircle2, LoaderCircle, XCircle } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 
 type State = "loading" | "success" | "error";
 
 export default function VerifyEmailPage() {
-  const params = useSearchParams();
-  const router = useRouter();
   const [state, setState] = useState<State>("loading");
   const [message, setMessage] = useState("Verifying your new email address…");
 
   useEffect(() => {
-    const token = params.get("token");
+    const token = new URLSearchParams(window.location.search).get("token");
     if (!token) {
       setState("error");
       setMessage("This verification link is missing its token.");
@@ -35,7 +32,7 @@ export default function VerifyEmailPage() {
       setMessage(cause instanceof Error ? cause.message : "This verification link is invalid or expired.");
     });
     return () => { active = false; };
-  }, [params]);
+  }, []);
 
   return (
     <main className="grid min-h-screen place-items-center bg-[#fbfaf7] px-5 py-10 text-[#171717]">
