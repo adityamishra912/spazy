@@ -38,7 +38,7 @@ public class SecurityConfig {
                         .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                         .csrfTokenRequestHandler(new SpaCsrfTokenRequestHandler()))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/health", "/api/check/**", "/api/auth/signup", "/api/auth/login",
+                        .requestMatchers("/api/health", "/api/health/**", "/api/check/**", "/api/auth/signup", "/api/auth/login",
                                 "/api/auth/csrf", "/api/auth/google/pending", "/api/auth/google/complete",
                                 "/oauth2/**", "/login/oauth2/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/profiles/*", "/api/social/profiles/*/posts", "/api/social/posts/*/comments").permitAll()
