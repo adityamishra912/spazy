@@ -180,7 +180,7 @@ public class SocialController {
         if (body.isEmpty() || body.length() > 2000) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Comments must contain 1–2,000 characters.");
         }
-        UUID parentId = request.parentCommentId();
+        UUID parentId = request == null ? null : request.parentCommentId();
         if (parentId != null) {
             Boolean parentExists = jdbc.queryForObject("select exists(select 1 from public.post_comments where id=? and post_id=? and parent_comment_id is null)", Boolean.class, parentId, postId);
             if (!Boolean.TRUE.equals(parentExists)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Reply target must be a top-level comment on this post.");
