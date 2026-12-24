@@ -20,7 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import java.util.*;
-import java.util.regex.Pattern;
+import com.spazy.api.service.PasswordPolicy;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -159,15 +159,7 @@ public class AuthController {
         throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
     }
 
-    private static void validatePassword(String password) {
-        if (password.length() < 7
-                || !Pattern.compile("[A-Z]").matcher(password).find()
-                || !Pattern.compile("[a-z]").matcher(password).find()
-                || !Pattern.compile("[0-9]").matcher(password).find()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Password must be at least 7 characters and include uppercase, lowercase and a number.");
-        }
-    }
+    private static void validatePassword(String password) { PasswordPolicy.validate(password); }
 
     public record SignupRequest(
             @NotBlank @Email @Size(max = 320) String email,
