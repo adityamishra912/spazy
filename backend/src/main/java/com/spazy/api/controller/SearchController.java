@@ -53,7 +53,7 @@ public class SearchController {
         int postsCount = 0;
 
         if ("ALL".equals(normalized) || "PEOPLE".equals(normalized)) {
-            peopleCount = count("select count(*) from public.users u where u.id <> ? and (u.name ilike ? escape '\\\\' or u.username ilike ? escape '\\\\')",
+            peopleCount = count("select count(*) from public.users u where u.id <> ? and (u.name ilike ? or u.username ilike ?)",
                     viewer.getId(), pattern, pattern);
             people = jdbc.query("""
                     select u.id::text, u.name, u.username, u.avatar_url, u.bio,
