@@ -18,10 +18,13 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.cors.*;
 import java.util.List;
 import java.util.function.Supplier;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
+    private static final Logger log = LoggerFactory.getLogger(SecurityConfig.class);
     @Value("${app.cors.allowed-origin}") private String origin;
     @Value("${GOOGLE_CLIENT_ID:}") private String googleClientId;
     @Value("${GOOGLE_CLIENT_SECRET:}") private String googleClientSecret;
@@ -39,6 +42,11 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/profiles/*").permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .anyRequest().authenticated())
+                .exceptionHandling(exceptions -> exceptions.accessDeniedHandler((request, response, exception) -> {
+                    log.warn("Security denied {} {}: {} - {}", request.getMethod(), request.getRequestURI(),
+                            exception.getClass().getSimpleName(), exception.getMessage());
+                    response.sendError(HttpServletResponse.SC_FORBIDDEN);
+                }))
                 .logout(logout -> logout.disable())
                 .httpBasic(basic -> basic.disable())
                 .formLogin(form -> form.disable());
