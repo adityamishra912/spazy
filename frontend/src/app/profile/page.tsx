@@ -129,7 +129,7 @@ export default function ProfilePage() {
           </form>
         </section>
 
-        <section className="mt-6 rounded-[2rem] border border-black/5 bg-white p-6 shadow-sm sm:p-8">
+        <section id="security" className="mt-6 rounded-[2rem] border border-black/5 bg-white p-6 shadow-sm sm:p-8">
           <div className="flex items-center gap-3"><ShieldCheck size={21}/><div><h2 className="text-lg font-black">Email address</h2><p className="text-xs text-[#99938d]">Your current sign-in email is {profile.email}.</p></div></div>
           {emailAccount ? (
             <form onSubmit={requestEmailChange} className="mt-6 space-y-4">
