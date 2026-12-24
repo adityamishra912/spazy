@@ -25,5 +25,9 @@
 - `GET /api/social/posts/{postId}/comments?page=0&size=20` — list comments.
 - `POST /api/social/posts/{postId}/comments` — add a comment; body is `{"body":"..."}` (1–2,000 characters).
 
+## Search and discovery
+- `GET /api/search?q=term&type=ALL|PEOPLE|POSTS&page=0&size=10` — authenticated search across profile names/usernames and post text/code blocks. Returns paginated people and post results with counts; size is capped at 20.
+- `GET /api/search/suggestions?peopleLimit=6&postLimit=5` — authenticated discovery suggestions based on followed-by counts and recent posts. Limits are capped at 10.
+
 ## Supabase setup
 Run migrations `001_initial_schema.sql` through `004_social_features.sql` in order in the Supabase SQL editor. Configure `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in the backend environment. Keep the service-role key server-side only. The backend connects directly to PostgreSQL; apply schema migrations before running the new social endpoints.
