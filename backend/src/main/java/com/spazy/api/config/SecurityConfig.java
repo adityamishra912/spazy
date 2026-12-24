@@ -1,6 +1,8 @@
 package com.spazy.api.config;
 
 import com.spazy.api.service.GoogleOAuthSuccessHandler;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.*;
 import org.springframework.http.HttpMethod;
@@ -10,11 +12,12 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
-import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
+import org.springframework.security.web.csrf.*;
 import org.springframework.security.web.context.*;
+import org.springframework.util.StringUtils;
 import org.springframework.web.cors.*;
 import java.util.List;
+import java.util.function.Supplier;
 
 @Configuration
 @EnableWebSecurity
@@ -28,7 +31,7 @@ public class SecurityConfig {
         HttpSecurity configured = http
                 .cors(Customizer.withDefaults())
                 .csrf(csrf -> csrf.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
-                        .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
+                        .csrfTokenRequestHandler(new SpaCsrfTokenRequestHandler()))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/health", "/api/check/**", "/api/auth/signup", "/api/auth/login",
                                 "/api/auth/csrf", "/api/auth/google/pending", "/api/auth/google/complete",
@@ -40,12 +43,45 @@ public class SecurityConfig {
                 .httpBasic(basic -> basic.disable())
                 .formLogin(form -> form.disable());
 
-        if (!googleClientId.isBlank() && !googleClientSecret.isBlank()) configured.oauth2Login(oauth -> oauth.successHandler(handler));
+        if (!googleClientId.isBlank() && !googleClientSecret.isBlank()) {
+            configured.oauth2Login(oauth -> oauth.successHandler(handler));
+        }
         return configured.build();
     }
 
-    @Bean SecurityContextRepository securityContextRepository() { return new HttpSessionSecurityContextRepository(); }
-    @Bean PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(12); }
+    /**
+     * Supports browser SPAs that send the raw token read from the XSRF-TOKEN cookie
+     * in the X-XSRF-TOKEN header, while retaining BREACH protection for request attributes.
+     */
+    static final class SpaCsrfTokenRequestHandler implements CsrfTokenRequestHandler {
+        private final CsrfTokenRequestHandler plain = new CsrfTokenRequestAttributeHandler();
+        private final CsrfTokenRequestHandler xor = new XorCsrfTokenRequestAttributeHandler();
+
+        @Override
+        public void handle(HttpServletRequest request, HttpServletResponse response,
+                           Supplier<CsrfToken> csrfToken) {
+            this.xor.handle(request, response, csrfToken);
+            // Force deferred token creation so CookieCsrfTokenRepository writes XSRF-TOKEN.
+            csrfToken.get();
+        }
+
+        @Override
+        public String resolveCsrfTokenValue(HttpServletRequest request, CsrfToken csrfToken) {
+            String headerValue = request.getHeader(csrfToken.getHeaderName());
+            CsrfTokenRequestHandler handler = StringUtils.hasText(headerValue) ? this.plain : this.xor;
+            return handler.resolveCsrfTokenValue(request, csrfToken);
+        }
+    }
+
+    @Bean
+    SecurityContextRepository securityContextRepository() {
+        return new HttpSessionSecurityContextRepository();
+    }
+
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder(12);
+    }
 
     @Bean
     CorsConfigurationSource corsConfigurationSource() {
