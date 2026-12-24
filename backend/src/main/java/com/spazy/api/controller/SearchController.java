@@ -45,7 +45,7 @@ public class SearchController {
         if (query.isBlank()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Enter something to search for.");
         int safePage = Math.max(0, page);
         int safeSize = Math.min(20, Math.max(1, size));
-        String pattern = "%" + query.replace("%", "\\%").replace("_", "\\_") + "%";
+        String pattern = "%" + query + "%";
 
         List<PersonResult> people = List.of();
         List<SocialPost> posts = List.of();
@@ -60,7 +60,7 @@ public class SearchController {
                            exists(select 1 from public.user_follows f where f.follower_id=? and f.following_id=u.id) as following,
                            (select count(*) from public.user_follows followers where followers.following_id=u.id) as follower_count
                     from public.users u
-                    where u.id <> ? and (u.name ilike ? escape '\\\\' or u.username ilike ? escape '\\\\')
+                    where u.id <> ? and (u.name ilike ? or u.username ilike ?)
                     order by follower_count desc, u.name asc
                     limit ? offset ?
                     """, (rs, row) -> new PersonResult(rs.getString("id"), rs.getString("name"),
