@@ -1,5 +1,6 @@
 package com.spazy.api.controller;
 
+import com.spazy.api.config.SecurityConfig;
 import com.spazy.api.model.AuthMode;
 import com.spazy.api.model.User;
 import com.spazy.api.repository.UserRepository;
@@ -75,15 +76,9 @@ public class AuthController {
 
     @GetMapping("/csrf")
     public Map<String, String> csrf(HttpServletRequest request) {
-        // The request attribute may contain an XOR-masked token. The SPA header
-        // must carry the raw token stored by CookieCsrfTokenRepository instead.
-        Cookie[] cookies = request.getCookies();
-        if (cookies != null) {
-            for (Cookie cookie : cookies) {
-                if ("XSRF-TOKEN".equals(cookie.getName())) {
-                    return Map.of("token", cookie.getValue());
-                }
-            }
+        Object value = request.getAttribute(SecurityConfig.RAW_CSRF_TOKEN_ATTRIBUTE);
+        if (value instanceof CsrfToken csrfToken) {
+            return Map.of("token", csrfToken.getToken());
         }
         throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
                 "CSRF cookie was not created. Refresh and try again.");
