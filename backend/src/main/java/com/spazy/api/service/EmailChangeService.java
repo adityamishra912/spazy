@@ -32,17 +32,20 @@ public class EmailChangeService {
     private final ObjectProvider<JavaMailSender> mailSenders;
     private final String frontendUrl;
     private final String fromAddress;
+    private final String smtpHost;
 
     public EmailChangeService(JdbcTemplate jdbc, UserRepository users, PasswordEncoder passwords,
             ObjectProvider<JavaMailSender> mailSenders,
             @Value("${app.frontend-url}") String frontendUrl,
-            @Value("${app.mail.from:noreply@spazy.app}") String fromAddress) {
+            @Value("${app.mail.from:noreply@spazy.app}") String fromAddress,
+            @Value("${spring.mail.host:}") String smtpHost) {
         this.jdbc = jdbc;
         this.users = users;
         this.passwords = passwords;
         this.mailSenders = mailSenders;
         this.frontendUrl = frontendUrl;
         this.fromAddress = fromAddress;
+        this.smtpHost = smtpHost;
     }
 
     @Transactional
@@ -59,7 +62,7 @@ public class EmailChangeService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "That email address is already registered.");
         }
 
-        JavaMailSender sender = mailSenders.getIfAvailable();
+        JavaMailSender sender = smtpHost.isBlank() ? null : mailSenders.getIfAvailable();
         if (sender == null) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
                     "Email delivery is not configured yet. Set the production SMTP environment variables first.");
