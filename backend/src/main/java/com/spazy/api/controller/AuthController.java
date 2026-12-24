@@ -74,8 +74,19 @@ public class AuthController {
     }
 
     @GetMapping("/csrf")
-    public Map<String, String> csrf(CsrfToken token) {
-        return Map.of("token", token.getToken());
+    public Map<String, String> csrf(HttpServletRequest request) {
+        // The request attribute may contain an XOR-masked token. The SPA header
+        // must carry the raw token stored by CookieCsrfTokenRepository instead.
+        Cookie[] cookies = request.getCookies();
+        if (cookies != null) {
+            for (Cookie cookie : cookies) {
+                if ("XSRF-TOKEN".equals(cookie.getName())) {
+                    return Map.of("token", cookie.getValue());
+                }
+            }
+        }
+        throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                "CSRF cookie was not created. Refresh and try again.");
     }
 
     @GetMapping("/me")
