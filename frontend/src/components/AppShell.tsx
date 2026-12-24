@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Home, Search, PlusSquare, MoreHorizontal, UserRound, Settings, CircleHelp, LogOut, LoaderCircle } from "lucide-react";
+import { Home, Search, PlusSquare, MoreHorizontal, UserRound, Settings, CircleHelp, LogOut } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 
 type CurrentUser = { name: string; username: string; avatarUrl: string | null };
