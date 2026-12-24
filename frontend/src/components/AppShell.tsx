@@ -64,7 +64,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         {logoutError && <p role="alert" className="mt-3 text-xs text-red-600">{logoutError}</p>}
         <div className="mt-auto rounded-2xl bg-[#d9f27a] p-4"><p className="text-sm font-bold">Your corner of the internet.</p><p className="mt-1 text-xs opacity-65">Make something worth sharing.</p></div>
       </aside>
-      <div className="min-h-screen lg:pl-64">{children}</div>
+      <div className="min-h-screen pb-24 lg:pb-0 lg:pl-64">{children}</div>
       <nav className="fixed inset-x-0 bottom-0 z-50 flex justify-around border-t border-black/5 bg-white/95 px-4 py-3 backdrop-blur lg:hidden">
         {nav.map(({label,href,icon:Icon}) => <Link key={label} href={href} className={`flex flex-col items-center gap-1 text-[10px] font-semibold ${pathname === href ? "text-[#ff6848]" : "text-[#77736f]"}`}><Icon size={21}/>{label}</Link>)}
         <div className="relative">
