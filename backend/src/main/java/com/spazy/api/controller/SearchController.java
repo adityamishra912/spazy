@@ -72,7 +72,7 @@ public class SearchController {
         if ("ALL".equals(normalized) || "POSTS".equals(normalized)) {
             String matching = """
                     exists (
-                      select 1 from jsonb_array_elements(p.content) block
+                      select 1 from jsonb_array_elements(p.content) as blocks(block)
                       where (block->>'type'='text' and block->>'text' ilike ?)
                          or (block->>'type'='code' and block->>'code' ilike ?)
                     )
@@ -105,12 +105,13 @@ public class SearchController {
                        (select count(*) from public.user_follows followers where followers.following_id=u.id) as follower_count
                 from public.users u
                 where u.id <> ?
+                  and not exists(select 1 from public.user_follows f where f.follower_id=? and f.following_id=u.id)
                 order by follower_count desc, u.created_at desc
                 limit ?
                 """, (rs, row) -> new PersonResult(rs.getString("id"), rs.getString("name"),
                 rs.getString("username"), rs.getString("avatar_url"), rs.getString("bio"),
                 rs.getBoolean("following"), rs.getLong("follower_count")),
-                viewer.getId(), viewer.getId(), safePeople);
+                viewer.getId(), viewer.getId(), viewer.getId(), safePeople);
         List<SocialPost> posts = jdbc.query("""
                 select p.id::text as id, p.user_id::text as user_id, p.content::text as content,
                        p.created_at, u.name, u.username, u.avatar_url,
