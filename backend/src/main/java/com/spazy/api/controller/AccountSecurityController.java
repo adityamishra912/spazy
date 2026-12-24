@@ -41,7 +41,7 @@ public class AccountSecurityController {
     }
 
     @PostMapping("/email-change/request")
-    @ResponseStatus(HttpStatus.ACCEPTED)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void requestEmailChange(@Valid @RequestBody EmailChangeRequest body) {
         emailChanges.requestChange(currentUser(), body.newEmail(), body.currentPassword());
     }
