@@ -29,5 +29,17 @@
 - `GET /api/search?q=term&type=ALL|PEOPLE|POSTS&page=0&size=10` — authenticated search across profile names/usernames and post text/code blocks. Returns paginated people and post results with counts; size is capped at 20.
 - `GET /api/search/suggestions?peopleLimit=6&postLimit=5` — authenticated discovery suggestions based on followed-by counts and recent posts. Limits are capped at 10.
 
+## Account security
+- `GET /api/account/security` — current email, auth mode and whether password changes are supported.
+- `POST /api/account/email-change/request` — authenticated; body `{"newEmail":"new@example.com","currentPassword":"current password"}`. Sends a 30-minute verification link to the new address. Requires SMTP configuration; maximum three requests per account per hour.
+- `POST /api/account/email-change/confirm` — CSRF-protected public callback; body `{"token":"one-time-token"}`. Confirms the new address and invalidates the browser session that opened the link.
+- `POST /api/account/password` — authenticated; body `{"currentPassword":"...","newPassword":"..."}`. Requires 10–100 characters with uppercase, lowercase and a digit. Invalidates the current browser session.
+- Google-authenticated users manage email/password through Google.
+
+## Health and error responses
+- `GET /api/health/live` — process liveness.
+- `GET /api/health` — readiness check including PostgreSQL; returns 503 if the database is unavailable.
+- API errors use JSON Problem Details with a safe detail, timestamp and request path. Unexpected server errors do not expose stack traces or SQL details.
+
 ## Supabase setup
 Run migrations `001_initial_schema.sql` through `004_social_features.sql` in order in the Supabase SQL editor. Configure `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in the backend environment. Keep the service-role key server-side only. The backend connects directly to PostgreSQL; apply schema migrations before running the new social endpoints.
