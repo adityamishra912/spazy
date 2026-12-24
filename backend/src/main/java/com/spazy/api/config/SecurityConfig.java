@@ -35,26 +35,7 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())
                 .csrf(csrf -> csrf
                         .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
-                        .csrfTokenRequestHandler(new SpaCsrfTokenRequestHandler())
-                        .accessDeniedHandler((request, response, exception) -> {
-                            boolean headerPresent = StringUtils.hasText(request.getHeader("X-XSRF-TOKEN"));
-                            boolean cookiePresent = false;
-                            boolean tokenMatches = false;
-                            jakarta.servlet.http.Cookie[] cookies = request.getCookies();
-                            if (cookies != null) {
-                                for (jakarta.servlet.http.Cookie cookie : cookies) {
-                                    if ("XSRF-TOKEN".equals(cookie.getName())) {
-                                        cookiePresent = true;
-                                        tokenMatches = cookie.getValue().equals(request.getHeader("X-XSRF-TOKEN"));
-                                        break;
-                                    }
-                                }
-                            }
-                            log.warn("CSRF denied {} {}: exception={}, headerPresent={}, cookiePresent={}, headerMatchesCookie={}",
-                                    request.getMethod(), request.getRequestURI(), exception.getClass().getSimpleName(),
-                                    headerPresent, cookiePresent, tokenMatches);
-                            response.sendError(HttpServletResponse.SC_FORBIDDEN);
-                        }))
+                        .csrfTokenRequestHandler(new SpaCsrfTokenRequestHandler()))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/health", "/api/check/**", "/api/auth/signup", "/api/auth/login",
                                 "/api/auth/csrf", "/api/auth/google/pending", "/api/auth/google/complete",
@@ -96,8 +77,25 @@ public class SecurityConfig {
         @Override
         public String resolveCsrfTokenValue(HttpServletRequest request, CsrfToken csrfToken) {
             String headerValue = request.getHeader(csrfToken.getHeaderName());
+            boolean cookiePresent = false;
+            boolean headerMatchesCookie = false;
+            jakarta.servlet.http.Cookie[] cookies = request.getCookies();
+            if (cookies != null) {
+                for (jakarta.servlet.http.Cookie cookie : cookies) {
+                    if ("XSRF-TOKEN".equals(cookie.getName())) {
+                        cookiePresent = true;
+                        headerMatchesCookie = StringUtils.hasText(headerValue)
+                                && cookie.getValue().equals(headerValue);
+                        break;
+                    }
+                }
+            }
             CsrfTokenRequestHandler handler = StringUtils.hasText(headerValue) ? this.plain : this.xor;
-            return handler.resolveCsrfTokenValue(request, csrfToken);
+            String resolved = handler.resolveCsrfTokenValue(request, csrfToken);
+            log.warn("CSRF token resolution {} {}: headerPresent={}, cookiePresent={}, headerMatchesCookie={}, resolvedPresent={}",
+                    request.getMethod(), request.getRequestURI(), StringUtils.hasText(headerValue),
+                    cookiePresent, headerMatchesCookie, StringUtils.hasText(resolved));
+            return resolved;
         }
     }
 
