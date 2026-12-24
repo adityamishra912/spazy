@@ -30,15 +30,15 @@ Set these environment variables in the API host's secret/configuration panel:
 | `FRONTEND_URL` | Exact frontend base URL, no trailing slash |
 | `COOKIE_SECURE` | `true` |
 | `SESSION_COOKIE_SAME_SITE` | `none` when frontend and API are cross-site; otherwise use the strictest compatible setting |
-| `MAIL_HOST`, `MAIL_PORT` | SMTP server and port |
-| `MAIL_USERNAME`, `MAIL_PASSWORD` | SMTP credentials or provider app password |
+| `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT` | SMTP server and port |
+| `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD` | SMTP credentials or provider app password |
 | `MAIL_FROM` | Verified sender address on your domain |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | OAuth web client credentials, if Google sign-in is enabled |
 | `GOOGLE_REDIRECT_URI` | `https://YOUR_API_HOST/login/oauth2/code/google` |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Supabase project URL and server-only service-role key |
 | `SUPABASE_STORAGE_BUCKET` | `spazy-posts` |
 
-For a cross-site frontend/API deployment, cookies need `SameSite=None; Secure`. Browsers require HTTPS for this combination. CORS must contain the exact frontend origin and credentials must remain enabled. Do not use wildcard CORS origins with credentialed cookies.
+Prefer deploying the frontend and API on subdomains of the same custom registrable domain (for example, app.example.com and api.example.com); this avoids third-party-cookie restrictions in browsers. For a genuinely cross-site frontend/API deployment, cookies need `SameSite=None; Secure`. Browsers require HTTPS for this combination. CORS must contain the exact frontend origin and credentials must remain enabled. Do not use wildcard CORS origins with credentialed cookies.
 
 Configure the hosting platform's health check to call `/api/health`. It checks PostgreSQL readiness. `/api/health/live` is a lightweight process liveness check.
 
