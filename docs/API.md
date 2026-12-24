@@ -43,3 +43,16 @@
 
 ## Supabase setup
 Run migrations `001_initial_schema.sql` through `004_social_features.sql` in order in the Supabase SQL editor. Configure `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in the backend environment. Keep the service-role key server-side only. The backend connects directly to PostgreSQL; apply schema migrations before running the new social endpoints.
+
+
+## Social discovery and conversations
+
+- `GET /api/social/posts/{postId}` — fetch one complete post for its detail page.
+- `GET /api/social/posts/{postId}/likes?page=0&size=20` — paginated list of people who liked a post.
+- `GET /api/social/users/{username}/connections?type=followers&page=0&size=20` — paginated followers.
+- `GET /api/social/users/{username}/connections?type=following&page=0&size=20` — paginated following list.
+- `GET /api/social/posts/{postId}/comments?page=0&size=10` — paginated top-level comments (includes reply counts).
+- `GET /api/social/posts/{postId}/comments/{commentId}/replies?page=0&size=10` — paginated replies for a top-level comment.
+- `POST /api/social/posts/{postId}/comments` — create a comment with `{"body":"..."}`, or a reply with `{"body":"...","parentCommentId":"<comment UUID>"}`.
+
+Apply Supabase migration `006_threaded_comments.sql` after migrations 001–005 before deploying the threaded-comment API.

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Home, Search, PlusSquare, MoreHorizontal, Sparkles, LogOut, UserRound, LoaderCircle, RefreshCw } from "lucide-react";
+import { LoaderCircle, RefreshCw } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import PostCard, { type FeedPost } from "@/components/PostCard";
 
@@ -12,13 +12,6 @@ type CurrentUser = {
   avatarUrl: string | null; bio: string | null; authMode: string;
 };
 type FeedType = "TRENDING" | "FOLLOWING" | "RECENT";
-const nav = [
-  { label: "Home", href: "/dashboard", icon: Home },
-  { label: "Search", href: "/search", icon: Search },
-  { label: "Create", href: "/create", icon: PlusSquare },
-  { label: "More", href: "/profile", icon: MoreHorizontal },
-];
-
 function Avatar({ user, size = "h-11 w-11" }: { user: CurrentUser; size?: string }) {
   return user.avatarUrl
     ? <img src={user.avatarUrl} alt="" className={`${size} shrink-0 rounded-full object-cover ring-2 ring-white`} />
@@ -35,7 +28,6 @@ export default function DashboardPage() {
   const [feedError, setFeedError] = useState("");
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(true);
-  const [logoutError, setLogoutError] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -69,37 +61,17 @@ export default function DashboardPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [feedType, user]);
 
-  async function logout() {
-    setLogoutError("");
-    try {
-      await apiFetch<void>("/api/auth/logout", { method: "POST" });
-      router.replace("/login");
-    } catch (cause) {
-      setLogoutError(cause instanceof Error ? cause.message : "Could not log out.");
-    }
-  }
-
   if (loadingUser || !user) {
     return <main className="grid min-h-screen place-items-center bg-[#fbfaf7] text-sm font-semibold text-[#77736f]">Getting your space ready…</main>;
   }
 
   return (
     <main className="min-h-screen bg-[#fbfaf7] text-[#171717]">
-      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-black/5 bg-white px-7 py-8 lg:flex">
-        <Link href="/" className="text-3xl font-black tracking-[-.09em]">spaZy<span className="text-[#ff6848]">.</span></Link>
-        <nav className="mt-16 space-y-3">
-          {nav.map(({ label, href, icon: Icon }) => <Link key={label} href={href} className={`flex items-center gap-4 rounded-xl px-4 py-3 text-sm font-semibold ${label === "Home" ? "bg-[#f4f0e9]" : "text-[#77736f] hover:bg-[#f4f0e9]"}`}><Icon size={19}/>{label}</Link>)}
-        </nav>
-        <div className="mt-auto rounded-2xl bg-[#d9f27a] p-4"><Sparkles size={20}/><p className="mt-3 text-sm font-bold">Your corner of the internet.</p><p className="mt-1 text-xs opacity-65">Make something worth sharing.</p></div>
-      </aside>
-
-      <div className="mx-auto max-w-3xl px-5 pb-28 pt-8 lg:ml-[17rem] lg:px-10">
+      <div className="mx-auto max-w-3xl px-5 pb-28 pt-8 lg:px-10">
         <header className="flex items-center justify-between gap-4">
           <div><p className="text-xs font-bold uppercase tracking-[.2em] text-[#ff6848]">Your feed</p><h1 className="mt-1 text-3xl font-black tracking-[-.06em]">Hey, {user.name.split(" ")[0]} ✳</h1><p className="mt-1 text-sm text-[#77736f]">A little space that feels like yours.</p></div>
           <Link href={`/u/${encodeURIComponent(user.username)}`} aria-label="Open your profile"><Avatar user={user}/></Link>
         </header>
-
-        {logoutError && <p role="alert" className="mt-5 rounded-xl bg-red-50 p-3 text-sm text-red-700">{logoutError}</p>}
 
         <section className="mt-8 rounded-2xl border border-black/5 bg-white p-5">
           <div className="flex items-center gap-3"><Avatar user={user} size="h-9 w-9"/><div><p className="text-sm font-bold">{user.name}</p><p className="text-xs text-[#99938d]">@{user.username}</p></div></div>
@@ -131,15 +103,8 @@ export default function DashboardPage() {
           {!hasMore && posts.length > 0 && <p className="py-4 text-center text-xs text-[#aaa39c]">You&apos;re all caught up.</p>}
         </section>
 
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-black/5 bg-white p-4">
-          <Link href="/profile" className="flex items-center gap-2 text-sm font-semibold text-[#77736f]"><UserRound size={17}/> Profile & account</Link>
-          <button onClick={logout} className="flex items-center gap-2 text-sm font-semibold text-[#b54b36]"><LogOut size={17}/> Log out</button>
-        </div>
       </div>
 
-      <nav className="fixed inset-x-0 bottom-0 flex justify-around border-t border-black/5 bg-white/95 px-4 py-3 backdrop-blur lg:hidden">
-        {nav.map(({ label, href, icon: Icon }) => <Link key={label} href={href} className="flex flex-col items-center gap-1 text-[10px] font-semibold"><Icon size={21}/>{label}</Link>)}
-      </nav>
     </main>
   );
 }

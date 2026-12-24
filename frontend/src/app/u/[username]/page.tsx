@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowLeft, CalendarDays, LoaderCircle, UserRound } from "lucide-react";
+import { CalendarDays, LoaderCircle } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import PostCard, { type FeedPost } from "@/components/PostCard";
+import PeopleModal from "@/components/PeopleModal";
 
 type PublicProfile = {
   id: string; name: string; username: string;
@@ -25,6 +26,7 @@ export default function PublicProfilePage() {
   const [followBusy, setFollowBusy] = useState(false);
   const [error, setError] = useState("");
   const [actionError, setActionError] = useState("");
+  const [connections, setConnections] = useState<"followers" | "following" | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -63,8 +65,6 @@ export default function PublicProfilePage() {
   return (
     <main className="min-h-screen bg-[#fbfaf7] px-5 py-8 text-[#171717]">
       <div className="mx-auto max-w-2xl">
-        <Link href="/" className="text-3xl font-black tracking-[-.09em]">spaZy<span className="text-[#ff6848]">.</span></Link>
-        <Link href="/dashboard" className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-[#77736f]"><ArrowLeft size={16}/> Back to spaZy</Link>
         {loading ? <p className="mt-16 text-sm text-[#77736f]">Finding this corner of spaZy…</p> : error || !profile ? (
           <section className="mt-10 rounded-3xl border border-black/5 bg-white p-8"><h1 className="text-2xl font-black">Profile not found</h1><p className="mt-2 text-sm text-[#77736f]">{error || "This profile may have moved."}</p></section>
         ) : (
@@ -84,8 +84,8 @@ export default function PublicProfilePage() {
                 <p className="mt-6 whitespace-pre-wrap text-sm leading-7">{profile.bio || "This person hasn't added a bio yet."}</p>
                 <div className="mt-6 grid grid-cols-3 gap-3 rounded-2xl bg-[#fdfcf9] p-4 text-center">
                   <div><p className="text-xl font-black tabular-nums">{profile.postCount}</p><p className="mt-1 text-[10px] font-bold uppercase tracking-wider text-[#99938d]">Posts</p></div>
-                  <div><p className="text-xl font-black tabular-nums">{profile.followerCount}</p><p className="mt-1 text-[10px] font-bold uppercase tracking-wider text-[#99938d]">Followers</p></div>
-                  <div><p className="text-xl font-black tabular-nums">{profile.followingCount}</p><p className="mt-1 text-[10px] font-bold uppercase tracking-wider text-[#99938d]">Following</p></div>
+                  <button type="button" onClick={() => setConnections("followers")} className="rounded-xl hover:bg-white"><p className="text-xl font-black tabular-nums">{profile.followerCount}</p><p className="mt-1 text-[10px] font-bold uppercase tracking-wider text-[#99938d]">Followers</p></button>
+                  <button type="button" onClick={() => setConnections("following")} className="rounded-xl hover:bg-white"><p className="text-xl font-black tabular-nums">{profile.followingCount}</p><p className="mt-1 text-[10px] font-bold uppercase tracking-wider text-[#99938d]">Following</p></button>
                 </div>
                 <div className="mt-6 flex items-center gap-2 border-t border-black/5 pt-5 text-xs text-[#99938d]"><CalendarDays size={15}/> Joined {new Date(profile.createdAt).toLocaleDateString(undefined, { month: "long", year: "numeric" })}</div>
                 {actionError && <p role="alert" className="mt-4 text-xs text-red-600">{actionError}</p>}
@@ -100,7 +100,7 @@ export default function PublicProfilePage() {
             </section>
           </>
         )}
-        <p className="mt-8 flex items-center justify-center gap-2 text-xs text-[#aaa39c]"><UserRound size={14}/> A little corner of the internet.</p>
+        {profile && <PeopleModal open={connections !== null} onClose={() => setConnections(null)} title={connections === "followers" ? "Followers" : "Following"} endpoint={`/api/social/users/${encodeURIComponent(profile.username)}/connections?type=${connections ?? "followers"}`}/> }
       </div>
     </main>
   );

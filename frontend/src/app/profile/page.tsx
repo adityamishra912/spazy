@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Check, ExternalLink, KeyRound, LogOut, Mail, Save, ShieldCheck, UserRound } from "lucide-react";
+import { Check, ExternalLink, KeyRound, Mail, Save, ShieldCheck } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 
 type Profile = {
@@ -93,11 +93,6 @@ export default function ProfilePage() {
     }
   }
 
-  async function logout() {
-    try { await apiFetch<void>("/api/auth/logout", { method: "POST" }); router.replace("/login"); }
-    catch (cause) { setError(cause instanceof Error ? cause.message : "Could not log out."); }
-  }
-
   if (loading || !profile) return <main className="grid min-h-screen place-items-center bg-[#fbfaf7] text-sm font-semibold text-[#77736f]">Loading your profile…</main>;
 
   const emailAccount = profile.authMode === "EMAIL";
@@ -106,7 +101,6 @@ export default function ProfilePage() {
     <main className="min-h-screen bg-[#fbfaf7] px-5 py-8 text-[#171717]">
       <div className="mx-auto max-w-3xl">
         <header className="flex items-center justify-between">
-          <Link href="/dashboard" className="inline-flex items-center gap-2 text-sm font-semibold text-[#77736f]"><ArrowLeft size={17} /> Back to home</Link>
           <Link href={`/u/${encodeURIComponent(profile.username)}`} className="inline-flex items-center gap-2 text-sm font-semibold text-[#ff6848]">View public profile <ExternalLink size={15} /></Link>
         </header>
         <div className="mt-10">
@@ -135,7 +129,7 @@ export default function ProfilePage() {
           </form>
         </section>
 
-        <section className="mt-6 rounded-[2rem] border border-black/5 bg-white p-6 shadow-sm sm:p-8">
+        <section id="security" className="mt-6 rounded-[2rem] border border-black/5 bg-white p-6 shadow-sm sm:p-8">
           <div className="flex items-center gap-3"><ShieldCheck size={21}/><div><h2 className="text-lg font-black">Email address</h2><p className="text-xs text-[#99938d]">Your current sign-in email is {profile.email}.</p></div></div>
           {emailAccount ? (
             <form onSubmit={requestEmailChange} className="mt-6 space-y-4">
@@ -167,10 +161,6 @@ export default function ProfilePage() {
           )}
         </section>
 
-        <section className="mt-6 flex items-center justify-between rounded-2xl border border-black/5 bg-white p-5">
-          <div className="flex items-center gap-3"><UserRound size={19} className="text-[#77736f]" /><div><p className="text-sm font-bold">Account</p><p className="text-xs text-[#99938d]">Signed in as @{profile.username}</p></div></div>
-          <button onClick={logout} className="inline-flex items-center gap-2 text-sm font-bold text-[#b54b36]"><LogOut size={16} /> Log out</button>
-        </section>
       </div>
     </main>
   );

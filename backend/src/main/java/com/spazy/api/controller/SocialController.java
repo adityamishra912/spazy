@@ -89,6 +89,49 @@ public class SocialController {
         return likeState(postId, viewer.getId(), inserted > 0 || isLiked(postId, viewer.getId()));
     }
 
+    @GetMapping("/posts/{postId}")
+    public FeedPost getPost(@PathVariable UUID postId) {
+        UUID viewerId = currentUserOrNull();
+        List<FeedPost> result = jdbc.query(feedSelect() + " where p.id = ? limit 1",
+                (rs, row) -> mapPost(rs), viewerId, postId);
+        if (result.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Post not found.");
+        return result.get(0);
+    }
+
+    @GetMapping("/posts/{postId}/likes")
+    public List<PersonResponse> postLikes(@PathVariable UUID postId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        ensurePostExists(postId);
+        return jdbc.query("""
+                select u.id::text, u.name, u.username, u.avatar_url
+                from public.post_likes l join public.users u on u.id=l.user_id
+                where l.post_id=? order by l.created_at desc limit ? offset ?
+                """, (rs,row) -> new PersonResponse(rs.getString("id"), rs.getString("name"),
+                rs.getString("username"), rs.getString("avatar_url")),
+                postId, Math.min(50, Math.max(1,size)), Math.max(0,page)*Math.min(50, Math.max(1,size)));
+    }
+
+    @GetMapping("/users/{username}/connections")
+    public List<PersonResponse> connections(@PathVariable String username,
+            @RequestParam(defaultValue = "followers") String type,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        User target = findProfile(username);
+        String normalized = type.toLowerCase();
+        String sql;
+        if ("followers".equals(normalized)) {
+            sql = "select u.id::text,u.name,u.username,u.avatar_url from public.user_follows f join public.users u on u.id=f.follower_id where f.following_id=? order by f.created_at desc limit ? offset ?";
+        } else if ("following".equals(normalized)) {
+            sql = "select u.id::text,u.name,u.username,u.avatar_url from public.user_follows f join public.users u on u.id=f.following_id where f.follower_id=? order by f.created_at desc limit ? offset ?";
+        } else {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Type must be followers or following.");
+        }
+        int safeSize = Math.min(50, Math.max(1,size));
+        return jdbc.query(sql, (rs,row) -> new PersonResponse(rs.getString("id"), rs.getString("name"),
+                rs.getString("username"), rs.getString("avatar_url")), target.getId(), safeSize, Math.max(0,page)*safeSize);
+    }
+
     @GetMapping("/posts/{postId}/comments")
     public List<CommentResponse> comments(@PathVariable UUID postId,
             @RequestParam(defaultValue = "0") int page,
@@ -97,17 +140,35 @@ public class SocialController {
         int safeSize = Math.min(50, Math.max(1, size));
         int safePage = Math.max(0, page);
         return jdbc.query("""
-                select c.id::text, c.body, c.created_at, u.id::text as user_id,
-                       u.name, u.username, u.avatar_url
-                from public.post_comments c
-                join public.users u on u.id = c.user_id
-                where c.post_id = ?
-                order by c.created_at asc
-                limit ? offset ?
+                select c.id::text, c.body, c.created_at, c.parent_comment_id::text as parent_id,
+                       (select count(*) from public.post_comments r where r.parent_comment_id=c.id) as reply_count,
+                       u.id::text as user_id, u.name, u.username, u.avatar_url
+                from public.post_comments c join public.users u on u.id = c.user_id
+                where c.post_id = ? and c.parent_comment_id is null
+                order by c.created_at asc limit ? offset ?
                 """, (rs, row) -> new CommentResponse(
                     rs.getString("id"), rs.getString("body"), rs.getTimestamp("created_at").toInstant(),
                     rs.getString("user_id"), rs.getString("name"), rs.getString("username"),
-                    rs.getString("avatar_url")), postId, safeSize, safePage * safeSize);
+                    rs.getString("avatar_url"), rs.getString("parent_id"), rs.getInt("reply_count")),
+                postId, safeSize, safePage * safeSize);
+    }
+
+    @GetMapping("/posts/{postId}/comments/{commentId}/replies")
+    public List<CommentResponse> replies(@PathVariable UUID postId, @PathVariable UUID commentId,
+            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size) {
+        ensurePostExists(postId);
+        Boolean parentExists = jdbc.queryForObject("select exists(select 1 from public.post_comments where id=? and post_id=? and parent_comment_id is null)", Boolean.class, commentId, postId);
+        if (!Boolean.TRUE.equals(parentExists)) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Comment not found.");
+        int safeSize = Math.min(30, Math.max(1,size));
+        return jdbc.query("""
+                select c.id::text,c.body,c.created_at,c.parent_comment_id::text as parent_id,
+                       0 as reply_count,u.id::text as user_id,u.name,u.username,u.avatar_url
+                from public.post_comments c join public.users u on u.id=c.user_id
+                where c.post_id=? and c.parent_comment_id=? order by c.created_at asc limit ? offset ?
+                """, (rs,row) -> new CommentResponse(rs.getString("id"),rs.getString("body"),
+                rs.getTimestamp("created_at").toInstant(),rs.getString("user_id"),rs.getString("name"),
+                rs.getString("username"),rs.getString("avatar_url"),rs.getString("parent_id"),0),
+                postId, commentId, safeSize, Math.max(0,page)*safeSize);
     }
 
     @PostMapping("/posts/{postId}/comments")
@@ -119,14 +180,19 @@ public class SocialController {
         if (body.isEmpty() || body.length() > 2000) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Comments must contain 1–2,000 characters.");
         }
+        UUID parentId = request == null ? null : request.parentCommentId();
+        if (parentId != null) {
+            Boolean parentExists = jdbc.queryForObject("select exists(select 1 from public.post_comments where id=? and post_id=? and parent_comment_id is null)", Boolean.class, parentId, postId);
+            if (!Boolean.TRUE.equals(parentExists)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Reply target must be a top-level comment on this post.");
+        }
         return jdbc.queryForObject("""
-                insert into public.post_comments(post_id,user_id,body)
-                values (?,?,?)
-                returning id::text, body, created_at
+                insert into public.post_comments(post_id,user_id,body,parent_comment_id)
+                values (?,?,?,?) returning id::text, body, created_at
                 """, (rs, row) -> new CommentResponse(
                     rs.getString("id"), rs.getString("body"), rs.getTimestamp("created_at").toInstant(),
-                    viewer.getId().toString(), viewer.getName(), viewer.getUsername(), viewer.getAvatarUrl()),
-                postId, viewer.getId(), body);
+                    viewer.getId().toString(), viewer.getName(), viewer.getUsername(), viewer.getAvatarUrl(),
+                    parentId == null ? null : parentId.toString(), 0),
+                postId, viewer.getId(), body, parentId);
     }
 
     @PostMapping("/users/{username}/follow")
@@ -236,8 +302,9 @@ public class SocialController {
             String authorAvatarUrl, List<Map<String, Object>> content, Instant createdAt,
             int likeCount, int commentCount, boolean likedByMe) {}
     public record LikeResponse(boolean liked, int likeCount) {}
-    public record CommentRequest(String body) {}
+    public record CommentRequest(String body, UUID parentCommentId) {}
     public record CommentResponse(String id, String body, Instant createdAt, String userId,
-            String name, String username, String avatarUrl) {}
+            String name, String username, String avatarUrl, String parentId, int replyCount) {}
+    public record PersonResponse(String id, String name, String username, String avatarUrl) {}
     public record FollowResponse(boolean following, int followerCount) {}
 }

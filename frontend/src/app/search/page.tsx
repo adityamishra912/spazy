@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Compass, LoaderCircle, Search as SearchIcon, Users, FileText, UserPlus, UserCheck } from "lucide-react";
+import { Compass, LoaderCircle, Search as SearchIcon, Users, FileText, UserPlus, UserCheck } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import PostCard, { type FeedPost } from "@/components/PostCard";
 
@@ -138,8 +138,7 @@ export default function SearchPage() {
       <div className="mx-auto max-w-3xl">
         <header className="flex items-center justify-between gap-4">
           <div>
-            <Link href="/dashboard" className="inline-flex items-center gap-2 text-sm font-semibold text-[#77736f]"><ArrowLeft size={16}/> Back to feed</Link>
-            <p className="mt-7 text-xs font-bold uppercase tracking-[.2em] text-[#ff6848]">Explore spaZy</p>
+            <p className="text-xs font-bold uppercase tracking-[.2em] text-[#ff6848]">Explore spaZy</p>
             <h1 className="mt-1 text-4xl font-black tracking-[-.07em]">Find your people.</h1>
             <p className="mt-2 text-sm text-[#77736f]">Discover people, ideas and conversations.</p>
           </div>
