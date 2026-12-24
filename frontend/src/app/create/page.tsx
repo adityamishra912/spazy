@@ -1,9 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowDown, ArrowUp, Code2, ImagePlus, LoaderCircle, Send, Trash2, Type } from "lucide-react";
+import { ArrowDown, ArrowUp, Code2, ImagePlus, LoaderCircle, Send, Trash2, Type } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 
 type TextBlock = { id: string; type: "text"; text: string };
@@ -98,11 +97,7 @@ export default function CreatePage() {
   return (
     <main className="min-h-screen bg-[#fbfaf7] px-4 pb-12 pt-6 text-[#171717] sm:px-6">
       <div className="mx-auto max-w-3xl">
-        <header className="flex items-center justify-between">
-          <Link href="/dashboard" className="inline-flex items-center gap-2 text-sm font-semibold text-[#77736f]"><ArrowLeft size={17}/> Back</Link>
-          <span className="text-2xl font-black tracking-[-.08em]">spaZy<span className="text-[#ff6848]">.</span></span><span className="w-16"/>
-        </header>
-        <section className="mt-8">
+        <section className="mt-2">
           <p className="text-xs font-bold uppercase tracking-[.2em] text-[#ff6848]">Create something</p>
           <h1 className="mt-2 text-4xl font-black tracking-[-.07em] sm:text-5xl">Put it out there.</h1>
           <p className="mt-3 text-sm text-[#77736f]">A thought, a snippet, a photo — build your post one block at a time.</p>
