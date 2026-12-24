@@ -177,6 +177,9 @@ export default function SearchPage() {
                 {people.length === 0 && filter === "PEOPLE" && <p className="rounded-2xl bg-white p-6 text-sm text-[#77736f]">No people matched “{query}”. Try a name or username.</p>}
               </section>
             )}
+            {!loading && filter === "ALL" && people.length === 0 && posts.length === 0 && !error && (
+              <p className="mt-6 rounded-2xl bg-white p-6 text-sm text-[#77736f]">No results matched “{query}”. Try a different name, keyword or code snippet.</p>
+            )}
             {!loading && filter !== "PEOPLE" && (
               <section className="mt-7">
                 {filter === "ALL" && <h2 className="mb-3 text-lg font-black">Posts</h2>}
@@ -192,6 +195,7 @@ export default function SearchPage() {
           </>
         ) : (
           <div className="mt-8 space-y-9">
+            {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
             <section>
               <div className="mb-4 flex items-center justify-between"><h2 className="flex items-center gap-2 text-xl font-black"><Users size={19}/> People to discover</h2><span className="text-xs text-[#99938d]">Suggested accounts</span></div>
               {suggestionsLoading ? <div className="flex justify-center py-8 text-[#99938d]"><LoaderCircle className="animate-spin"/></div>
