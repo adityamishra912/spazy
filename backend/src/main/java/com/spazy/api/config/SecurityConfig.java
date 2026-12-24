@@ -33,8 +33,28 @@ public class SecurityConfig {
     SecurityFilterChain securityFilterChain(HttpSecurity http, GoogleOAuthSuccessHandler handler) throws Exception {
         HttpSecurity configured = http
                 .cors(Customizer.withDefaults())
-                .csrf(csrf -> csrf.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
-                        .csrfTokenRequestHandler(new SpaCsrfTokenRequestHandler()))
+                .csrf(csrf -> csrf
+                        .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
+                        .csrfTokenRequestHandler(new SpaCsrfTokenRequestHandler())
+                        .accessDeniedHandler((request, response, exception) -> {
+                            boolean headerPresent = StringUtils.hasText(request.getHeader("X-XSRF-TOKEN"));
+                            boolean cookiePresent = false;
+                            boolean tokenMatches = false;
+                            jakarta.servlet.http.Cookie[] cookies = request.getCookies();
+                            if (cookies != null) {
+                                for (jakarta.servlet.http.Cookie cookie : cookies) {
+                                    if ("XSRF-TOKEN".equals(cookie.getName())) {
+                                        cookiePresent = true;
+                                        tokenMatches = cookie.getValue().equals(request.getHeader("X-XSRF-TOKEN"));
+                                        break;
+                                    }
+                                }
+                            }
+                            log.warn("CSRF denied {} {}: exception={}, headerPresent={}, cookiePresent={}, headerMatchesCookie={}",
+                                    request.getMethod(), request.getRequestURI(), exception.getClass().getSimpleName(),
+                                    headerPresent, cookiePresent, tokenMatches);
+                            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+                        }))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/health", "/api/check/**", "/api/auth/signup", "/api/auth/login",
                                 "/api/auth/csrf", "/api/auth/google/pending", "/api/auth/google/complete",
