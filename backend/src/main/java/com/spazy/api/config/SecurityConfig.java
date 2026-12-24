@@ -42,6 +42,7 @@ public class SecurityConfig {
                                 "/api/auth/csrf", "/api/auth/google/pending", "/api/auth/google/complete",
                                 "/oauth2/**", "/login/oauth2/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/profiles/*", "/api/social/profiles/*/posts", "/api/social/posts/*/comments").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/account/email-change/confirm").permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .anyRequest().authenticated())
                 .securityContext(securityContext -> securityContext.securityContextRepository(contexts))
@@ -51,6 +52,11 @@ public class SecurityConfig {
                         .accessDeniedHandler((request, response, exception) ->
                                 response.sendError(HttpServletResponse.SC_FORBIDDEN)))
                 .logout(logout -> logout.disable())
+                .headers(headers -> headers
+                        .frameOptions(frame -> frame.deny())
+                        .contentTypeOptions(Customizer.withDefaults())
+                        .referrerPolicy(referrer -> referrer.policy(org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
+                        .httpStrictTransportSecurity(hsts -> hsts.includeSubDomains(true).maxAgeInSeconds(31_536_000)))
                 .httpBasic(basic -> basic.disable())
                 .formLogin(form -> form.disable());
 
