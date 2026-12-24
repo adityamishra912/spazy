@@ -85,7 +85,7 @@ public class SearchController {
                            (select count(*) from public.post_comments c where c.post_id=p.id) as comment_count,
                            exists(select 1 from public.post_likes mine where mine.post_id=p.id and mine.user_id=?) as liked_by_me
                     from public.posts p join public.users u on u.id=p.user_id
-                    where """ + matching + " order by p.created_at desc limit ? offset ?";
+                    where """ + " " + matching + " order by p.created_at desc limit ? offset ?";
             posts = jdbc.query(sql, (rs, row) -> mapPost(rs), viewer.getId(),
                     pattern, pattern, safeSize, safePage * safeSize);
         }
