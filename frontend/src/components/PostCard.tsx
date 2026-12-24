@@ -68,7 +68,7 @@ function CommentThread({ comment, postId, onReplyAdded }: {
           <Link href={`/u/${encodeURIComponent(comment.username)}`} className="text-xs font-bold">{comment.name} <span className="font-normal text-[#99938d]">@{comment.username}</span></Link>
           <p className="mt-1 whitespace-pre-wrap break-words text-sm">{comment.body}</p>
           <div className="mt-2 flex items-center gap-4">
-            <button onClick={() => setOpen(value => !value)} className="inline-flex items-center gap-1 text-[11px] font-bold text-[#77736f]"><Reply size={13}/> Reply</button>
+            <button onClick={() => { const next = !open; setOpen(next); if (next && replies.length === 0 && comment.replyCount > 0) void loadReplies(0); }} className="inline-flex items-center gap-1 text-[11px] font-bold text-[#77736f]"><Reply size={13}/> Reply</button>
             {comment.replyCount > 0 && <button onClick={() => { const next = !open; setOpen(next); if (next && replies.length === 0) void loadReplies(0); }} className="inline-flex items-center gap-1 text-[11px] font-bold text-[#ff6848]">{open ? <ChevronUp size={13}/> : <ChevronDown size={13}/>} {comment.replyCount} {comment.replyCount === 1 ? "reply" : "replies"}</button>}
           </div>
         </div>
@@ -192,7 +192,7 @@ export default function PostCard({ initialPost, compact = true }: { initialPost:
       {error && <p role="alert" className="px-5 pb-3 text-xs text-red-600">{error}</p>}
       {commentsOpen && <section className="border-t border-black/5 bg-[#fdfcf9] px-5 py-4">
         <div className="space-y-4">
-          {comments.map(comment => <CommentThread key={comment.id} comment={comment} postId={post.id} onReplyAdded={() => setPost(current => ({...current, commentCount: current.commentCount+1}))}/>)}
+          {comments.map(comment => <CommentThread key={comment.id} comment={comment} postId={post.id} onReplyAdded={parentId => { setPost(current => ({...current, commentCount: current.commentCount+1})); setComments(current => current.map(item => item.id === parentId ? {...item, replyCount: item.replyCount+1} : item)); }}/>)}
           {commentsLoaded && comments.length === 0 && <p className="text-xs text-[#99938d]">No comments yet. Start the conversation.</p>}
         </div>
         {commentsMore && <button onClick={() => void loadComments(commentsPage+1,true)} disabled={busy} className="mt-4 text-xs font-bold text-[#ff6848] disabled:opacity-50">{busy ? "Loading…" : "Load more comments"}</button>}
