@@ -177,14 +177,16 @@ export default function PostCard({ initialPost, compact = true }: { initialPost:
       </div>
       {clipped && <div className="-mt-2 px-5 pb-4"><Link href={detailUrl} className="text-sm font-black text-[#ff6848] hover:underline">View more →</Link></div>}
 
-      <div className="flex items-center gap-5 border-t border-black/5 px-5 py-3">
-        <div className="flex items-center gap-2">
-          <button type="button" onClick={toggleLike} disabled={busy} aria-pressed={post.likedByMe} className={`inline-flex items-center gap-2 text-sm font-semibold ${post.likedByMe ? "text-[#e34d63]" : "text-[#77736f] hover:text-[#e34d63]"}`}>
-            <Heart size={19} fill={post.likedByMe ? "currentColor" : "none"}/>{post.likeCount}
-          </button>
-          {post.likeCount > 0 && <button type="button" onClick={() => setLikesOpen(true)} className="text-xs font-semibold text-[#99938d] hover:text-[#ff6848]">Liked by</button>}
-        </div>
-        <button type="button" onClick={toggleComments} className="inline-flex items-center gap-2 text-sm font-semibold text-[#77736f] hover:text-[#171717]"><MessageCircle size={19}/>{post.commentCount} <span className="hidden sm:inline">Comments</span></button>
+      {post.likeCount > 0 && <div className="border-t border-black/5 px-5 pt-3">
+        <button type="button" onClick={() => setLikesOpen(true)} className="text-xs font-semibold text-[#77736f] hover:text-[#ff6848]">
+          Liked by <span className="font-black text-[#171717]">{post.likeCount} {post.likeCount === 1 ? "person" : "people"}</span>
+        </button>
+      </div>}
+      <div className="flex items-center gap-5 px-5 py-3">
+        <button type="button" onClick={toggleLike} disabled={busy} aria-pressed={post.likedByMe} className={`inline-flex items-center gap-2 text-sm font-semibold ${post.likedByMe ? "text-[#e34d63]" : "text-[#77736f] hover:text-[#e34d63]"}`}>
+          <Heart size={20} fill={post.likedByMe ? "currentColor" : "none"}/>Like
+        </button>
+        <button type="button" onClick={toggleComments} className="inline-flex items-center gap-2 text-sm font-semibold text-[#77736f] hover:text-[#171717]"><MessageCircle size={20}/>Comment{post.commentCount > 0 ? ` · ${post.commentCount}` : ""}</button>
         {compact && <Link href={detailUrl} className="ml-auto text-xs font-bold text-[#99938d] hover:text-[#ff6848]">Open post</Link>}
       </div>
 
