@@ -42,7 +42,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <Link href="/profile" className="mt-auto flex items-center gap-3 rounded-2xl border border-black/5 bg-[#fbfaf7] p-3 transition hover:border-[#ff6848]/40 hover:bg-white">
           {user.avatarUrl ? <img src={user.avatarUrl} alt="" className="h-11 w-11 shrink-0 rounded-full object-cover"/> : <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#d9d1ff] font-black text-[#51458b]">{user.name.slice(0,1).toUpperCase()}</div>}
           <span className="min-w-0 text-left"><span className="block truncate text-sm font-black text-[#171717]">{user.name}</span><span className="mt-0.5 block truncate text-xs text-[#99938d]">{user.email}</span></span>
-          <UserRound size={16} className="ml-auto shrink-0 text-[#99938d]"/>
         </Link>
       </aside>
       <div className="min-h-screen pb-24 lg:pb-0 lg:pl-64">{children}</div>
