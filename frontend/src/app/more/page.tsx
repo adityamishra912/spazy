@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CircleHelp, LogOut, Settings, ShieldCheck, UserRound, LoaderCircle, ChevronRight } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 
 const options = [
-  { label: "Profile", description: "View your public profile and posts.", href: "/profile", icon: UserRound },
+  { label: "Profile", description: "View your public profile and posts.", href: username ? `/u/${encodeURIComponent(username)}` : "/profile", icon: UserRound },
   { label: "Account", description: "Edit your profile information and account security.", href: "/profile", icon: ShieldCheck },
   { label: "Help", description: "Find guidance on using spaZy.", href: "/help", icon: CircleHelp },
   { label: "Settings", description: "Manage your account preferences.", href: "/settings", icon: Settings },
@@ -15,10 +15,11 @@ const options = [
 
 export default function MorePage() {
   const router = useRouter();
+  const [username, setUsername] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  async function logout() {
+  useEffect(() => {\n    let active = true;\n    apiFetch<{ username: string }>("/api/auth/me").then(user => { if (active) setUsername(user.username); }).catch(() => undefined);\n    return () => { active = false; };\n  }, []);\n\n  async function logout() {
     if (busy) return;
     setBusy(true); setError("");
     try {
